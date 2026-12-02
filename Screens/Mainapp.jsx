@@ -11,6 +11,7 @@
   import * as Clipboard from "expo-clipboard";
   import FeatureAnnouncementModal, { shouldShowVtuAnnouncement } from "./FeatureAnnouncementModal";
   import PromoSpaceScreen, { MyCampaignsSection } from "./PromoSpaceScreen";
+  import BusinessAdsScreen from "./BusinessAdsScreen";
   import ActivityHistoryScreen from "./ActivityHistoryScreen";
   import GiftCardModal from "./GiftCardModal";
   import * as ImagePicker from "expo-image-picker";
@@ -42,6 +43,7 @@
     ActivityIndicator,
     Linking,
     Image,
+    Animated,
   } from "react-native";
   import Svg, { Path, Circle, Rect, Line, Polyline, G } from "react-native-svg";
   import { WebView } from "react-native-webview";
@@ -2050,741 +2052,7 @@
     txtActive: { color: "#FFFFFF" },
   });
 
-  // ── Advertise Form (Step wizard) ───────────────────────────────────────────
-  function AdvertiseSection({ user }) {
-    const [form, setForm] = useState({
-      brandName: "",
-      taskType: "",
-      targetCount: "",
-      reward: "",
-      slots: "",
-      pageLink: "",
-      description: "",
-      mediaNote: "",
-      budget: "",
-    });
-    const [step, setStep] = useState(1);
-    const [submitting, setSubmitting] = useState(false);
-    const [submitted, setSubmitted] = useState(false);
-    const [selectedType, setSelectedType] = useState(null);
-
-    const set = (key, val) => setForm((prev) => ({ ...prev, [key]: val }));
-
-    const handleSubmit = async () => {
-      if (!form.brandName || !selectedType || !form.pageLink || !form.slots) {
-        Alert.alert("Missing Fields", "Please fill in all required fields.");
-        return;
-      }
-      setSubmitting(true);
-      try {
-        await new Promise((r) => setTimeout(r, 1500));
-        setSubmitted(true);
-      } catch {
-        Alert.alert("Error", "Failed to submit. Please try again.");
-      } finally {
-        setSubmitting(false);
-      }
-    };
-
-    const resetForm = () => {
-      setForm({
-        brandName: "",
-        taskType: "",
-        targetCount: "",
-        reward: "",
-        slots: "",
-        pageLink: "",
-        description: "",
-        mediaNote: "",
-        budget: "",
-      });
-      setStep(1);
-      setSelectedType(null);
-      setSubmitted(false);
-    };
-
-    if (submitted) {
-      return (
-        <View
-          style={{
-            flex: 1,
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 32,
-            paddingTop: 60,
-          }}
-        >
-          <View
-            style={{
-              width: 80,
-              height: 80,
-              borderRadius: 40,
-              backgroundColor: C.greenSoft,
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: 20,
-            }}
-          >
-            <Text style={{ fontSize: 36 }}>🎉</Text>
-          </View>
-          <Text
-            style={{
-              fontFamily: fonts.black,
-              fontSize: 22,
-              color: C.dark,
-              textAlign: "center",
-              marginBottom: 10,
-            }}
-          >
-            Campaign Submitted!
-          </Text>
-          <Text
-            style={{
-              fontFamily: fonts.regular,
-              fontSize: 14,
-              color: C.muted,
-              textAlign: "center",
-              lineHeight: 22,
-              marginBottom: 32,
-            }}
-          >
-            Our team will review your campaign within 24 hours and notify you once
-            it goes live.
-          </Text>
-          <TouchableOpacity
-            style={{
-              backgroundColor: C.blue,
-              borderRadius: 16,
-              paddingHorizontal: 32,
-              paddingVertical: 14,
-            }}
-            onPress={resetForm}
-            activeOpacity={0.85}
-          >
-            <Text
-              style={{ fontFamily: fonts.bold, fontSize: 15, color: C.white }}
-            >
-              Submit Another
-            </Text>
-          </TouchableOpacity>
-        </View>
-      );
-    }
-
-    const StepDot = ({ n }) => (
-      <View style={{ alignItems: "center" }}>
-        <View
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: 15,
-            backgroundColor: step >= n ? C.blue : C.border,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {step > n ? (
-            <Ico.Check sz={14} cl={C.white} />
-          ) : (
-            <Text
-              style={{
-                fontFamily: fonts.bold,
-                fontSize: 12,
-                color: step >= n ? C.white : C.muted,
-              }}
-            >
-              {n}
-            </Text>
-          )}
-        </View>
-      </View>
-    );
-
-    return (
-      <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 60 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <View style={{ marginBottom: 24, marginTop: 8 }}>
-          <Text
-            style={{
-              fontFamily: fonts.black,
-              fontSize: 22,
-              color: C.dark,
-              letterSpacing: -0.5,
-            }}
-          >
-            Advertise With Us
-          </Text>
-          <Text
-            style={{
-              fontFamily: fonts.regular,
-              fontSize: 13,
-              color: C.muted,
-              marginTop: 4,
-            }}
-          >
-            Reach thousands of active PromoEarn users ready to promote your brand.
-          </Text>
-        </View>
-
-        {/* Stats banner */}
-        <View
-          style={{
-            backgroundColor: C.dark,
-            borderRadius: 20,
-            padding: 20,
-            marginBottom: 24,
-            overflow: "hidden",
-            flexDirection: "row",
-          }}
-        >
-          <View
-            style={{
-              position: "absolute",
-              width: 160,
-              height: 160,
-              borderRadius: 80,
-              backgroundColor: C.blue,
-              opacity: 0.15,
-              top: -40,
-              right: -30,
-            }}
-          />
-          {[
-            { val: "10K+", lbl: "Active Users" },
-            { val: "95%", lbl: "Task Rate" },
-            { val: "24h", lbl: "Go Live" },
-          ].map((s, i) => (
-            <View
-              key={i}
-              style={{
-                flex: 1,
-                alignItems: "center",
-                borderRightWidth: i < 2 ? 1 : 0,
-                borderRightColor: "rgba(255,255,255,0.1)",
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: fonts.black,
-                  fontSize: 22,
-                  color: C.white,
-                  letterSpacing: -0.5,
-                }}
-              >
-                {s.val}
-              </Text>
-              <Text
-                style={{
-                  fontFamily: fonts.regular,
-                  fontSize: 11,
-                  color: "rgba(255,255,255,0.6)",
-                  marginTop: 2,
-                }}
-              >
-                {s.lbl}
-              </Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Step indicator */}
-        <View
-          style={{ flexDirection: "row", alignItems: "center", marginBottom: 28 }}
-        >
-          {[1, 2, 3].map((n, i) => (
-            <View
-              key={n}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                flex: i < 2 ? 1 : 0,
-              }}
-            >
-              <StepDot n={n} />
-              {i < 2 && (
-                <View
-                  style={{
-                    flex: 1,
-                    height: 2,
-                    backgroundColor: step > n ? C.blue : C.border,
-                    marginHorizontal: 4,
-                  }}
-                />
-              )}
-            </View>
-          ))}
-          <View style={{ marginLeft: 12 }}>
-            <Text
-              style={{ fontFamily: fonts.semibold, fontSize: 12, color: C.blue }}
-            >
-              Step {step} of 3 —{" "}
-              {step === 1
-                ? "Campaign Details"
-                : step === 2
-                ? "Platform & Links"
-                : "Review & Submit"}
-            </Text>
-          </View>
-        </View>
-
-        {/* STEP 1 */}
-        {step === 1 && (
-          <View>
-            <AdvFormField
-              label="Brand / Product Name *"
-              placeholder="e.g. MyApp, Nike, TechStore"
-              value={form.brandName}
-              onChange={(v) => set("brandName", v)}
-            />
-
-            <Text style={af.sectionLbl}>What do you want users to do? *</Text>
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                gap: 10,
-                marginBottom: 20,
-              }}
-            >
-              {TASK_TYPES.map((t) => (
-                <TouchableOpacity
-                  key={t.key}
-                  onPress={() => setSelectedType(t.key)}
-                  activeOpacity={0.8}
-                  style={[
-                    af.typeChip,
-                    selectedType === t.key && af.typeChipActive,
-                  ]}
-                >
-                  <Text style={{ fontSize: 16 }}>{t.icon}</Text>
-                  <Text
-                    style={[
-                      af.typeChipTxt,
-                      selectedType === t.key && {
-                        color: C.blue,
-                        fontFamily: fonts.bold,
-                      },
-                    ]}
-                  >
-                    {t.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            {selectedType && (
-              <View
-                style={{
-                  backgroundColor: C.blueSoft,
-                  borderRadius: 12,
-                  padding: 12,
-                  marginBottom: 20,
-                  flexDirection: "row",
-                  gap: 8,
-                  alignItems: "center",
-                }}
-              >
-                <Text style={{ fontSize: 20 }}>
-                  {TASK_TYPES.find((t) => t.key === selectedType)?.icon}
-                </Text>
-                <Text
-                  style={{
-                    fontFamily: fonts.medium,
-                    fontSize: 13,
-                    color: C.blue,
-                    flex: 1,
-                  }}
-                >
-                  {TASK_TYPES.find((t) => t.key === selectedType)?.desc}
-                </Text>
-              </View>
-            )}
-            <View style={{ flexDirection: "row", gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                <AdvFormField
-                  label="Target Count"
-                  placeholder="e.g. 500"
-                  value={form.targetCount}
-                  onChange={(v) => set("targetCount", v)}
-                  numeric
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <AdvFormField
-                  label="No. of Slots *"
-                  placeholder="e.g. 100"
-                  value={form.slots}
-                  onChange={(v) => set("slots", v)}
-                  numeric
-                />
-              </View>
-            </View>
-            <View style={{ flexDirection: "row", gap: 12 }}>
-              <View style={{ flex: 1 }}>
-                <AdvFormField
-                  label="Reward per user ($)"
-                  placeholder="0.50"
-                  value={form.reward}
-                  onChange={(v) => set("reward", v)}
-                  numeric
-                />
-              </View>
-              <View style={{ flex: 1 }}>
-                <AdvFormField
-                  label="Total Budget ($)"
-                  placeholder="e.g. 50.00"
-                  value={form.budget}
-                  onChange={(v) => set("budget", v)}
-                  numeric
-                />
-              </View>
-            </View>
-            <TouchableOpacity
-              style={[
-                af.nextBtn,
-                (!form.brandName || !selectedType) && { opacity: 0.5 },
-              ]}
-              onPress={() => {
-                if (form.brandName && selectedType) setStep(2);
-              }}
-              activeOpacity={0.85}
-            >
-              <Text style={af.nextBtnTxt}>Continue →</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* STEP 2 */}
-        {step === 2 && (
-          <View>
-            <AdvFormField
-              label="Link to your page / post *"
-              placeholder="https://instagram.com/yourbrand"
-              value={form.pageLink}
-              onChange={(v) => set("pageLink", v)}
-              icon={<Ico.Link sz={14} cl={C.muted} />}
-            />
-            <Text style={af.sectionLbl}>Campaign Description</Text>
-            <View
-              style={{
-                backgroundColor: C.white,
-                borderRadius: 14,
-                borderWidth: 1.5,
-                borderColor: C.border,
-                padding: 14,
-                marginBottom: 16,
-              }}
-            >
-              <TextInput
-                style={{
-                  fontFamily: fonts.medium,
-                  fontSize: 14,
-                  color: C.dark,
-                  minHeight: 90,
-                  textAlignVertical: "top",
-                }}
-                placeholder="Describe what users should do, what your brand is about, and any specific instructions..."
-                placeholderTextColor="#CBD5E1"
-                multiline
-                value={form.description}
-                onChangeText={(v) => set("description", v)}
-              />
-            </View>
-            <Text style={af.sectionLbl}>Media (optional)</Text>
-            <TouchableOpacity
-              style={{
-                backgroundColor: C.white,
-                borderRadius: 14,
-                borderWidth: 2,
-                borderColor: C.border,
-                borderStyle: "dashed",
-                padding: 24,
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 20,
-              }}
-              activeOpacity={0.8}
-              onPress={() =>
-                Alert.alert("Coming Soon", "Media upload will be available soon.")
-              }
-            >
-              <Ico.Image sz={28} cl={C.slate} />
-              <Text
-                style={{
-                  fontFamily: fonts.semibold,
-                  fontSize: 14,
-                  color: C.muted,
-                }}
-              >
-                Upload Image or Video
-              </Text>
-              <Text
-                style={{
-                  fontFamily: fonts.regular,
-                  fontSize: 12,
-                  color: C.slate,
-                }}
-              >
-                JPG, PNG, MP4 · Max 10MB
-              </Text>
-            </TouchableOpacity>
-            <Text style={af.sectionLbl}>Additional Notes</Text>
-            <View
-              style={{
-                backgroundColor: C.white,
-                borderRadius: 14,
-                borderWidth: 1.5,
-                borderColor: C.border,
-                padding: 14,
-                marginBottom: 20,
-              }}
-            >
-              <TextInput
-                style={{
-                  fontFamily: fonts.medium,
-                  fontSize: 14,
-                  color: C.dark,
-                  minHeight: 60,
-                  textAlignVertical: "top",
-                }}
-                placeholder="Any special requirements or notes for users..."
-                placeholderTextColor="#CBD5E1"
-                multiline
-                value={form.mediaNote}
-                onChangeText={(v) => set("mediaNote", v)}
-              />
-            </View>
-            <View style={{ flexDirection: "row", gap: 12 }}>
-              <TouchableOpacity
-                style={af.backBtn}
-                onPress={() => setStep(1)}
-                activeOpacity={0.8}
-              >
-                <Text style={af.backBtnTxt}>← Back</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  af.nextBtn,
-                  { flex: 1 },
-                  !form.pageLink && { opacity: 0.5 },
-                ]}
-                onPress={() => {
-                  if (form.pageLink) setStep(3);
-                }}
-                activeOpacity={0.85}
-              >
-                <Text style={af.nextBtnTxt}>Review →</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-
-        {/* STEP 3 */}
-        {step === 3 && (
-          <View>
-            <View
-              style={{
-                backgroundColor: C.white,
-                borderRadius: 20,
-                padding: 20,
-                borderWidth: 1,
-                borderColor: C.border,
-                marginBottom: 20,
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: fonts.bold,
-                  fontSize: 16,
-                  color: C.dark,
-                  marginBottom: 16,
-                }}
-              >
-                Campaign Summary
-              </Text>
-              {[
-                { lbl: "Brand", val: form.brandName },
-                {
-                  lbl: "Task Type",
-                  val:
-                    TASK_TYPES.find((t) => t.key === selectedType)?.label || "—",
-                },
-                { lbl: "Target Count", val: form.targetCount || "Not specified" },
-                { lbl: "Slots", val: form.slots || "—" },
-                {
-                  lbl: "Reward/User",
-                  val: form.reward ? `$${form.reward}` : "Not specified",
-                },
-                {
-                  lbl: "Budget",
-                  val: form.budget ? `$${form.budget}` : "Not specified",
-                },
-                { lbl: "Page Link", val: form.pageLink },
-              ].map((row, i) => (
-                <View
-                  key={i}
-                  style={{
-                    flexDirection: "row",
-                    justifyContent: "space-between",
-                    paddingVertical: 10,
-                    borderBottomWidth: i < 6 ? 1 : 0,
-                    borderBottomColor: C.border,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontFamily: fonts.medium,
-                      fontSize: 13,
-                      color: C.muted,
-                    }}
-                  >
-                    {row.lbl}
-                  </Text>
-                  <Text
-                    style={{
-                      fontFamily: fonts.semibold,
-                      fontSize: 13,
-                      color: C.dark,
-                      flex: 1,
-                      textAlign: "right",
-                      marginLeft: 12,
-                    }}
-                    numberOfLines={1}
-                  >
-                    {row.val}
-                  </Text>
-                </View>
-              ))}
-              {form.description ? (
-                <View style={{ marginTop: 12 }}>
-                  <Text
-                    style={{
-                      fontFamily: fonts.medium,
-                      fontSize: 12,
-                      color: C.muted,
-                      marginBottom: 4,
-                    }}
-                  >
-                    Description
-                  </Text>
-                  <Text
-                    style={{
-                      fontFamily: fonts.regular,
-                      fontSize: 13,
-                      color: C.dark,
-                      lineHeight: 20,
-                    }}
-                  >
-                    {form.description}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-            <View
-              style={{
-                backgroundColor: C.goldSoft,
-                borderRadius: 14,
-                padding: 14,
-                marginBottom: 20,
-                flexDirection: "row",
-                gap: 10,
-              }}
-            >
-              <Ico.Star sz={16} />
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={{ fontFamily: fonts.bold, fontSize: 13, color: C.dark }}
-                >
-                  Pricing & Payment
-                </Text>
-                <Text
-                  style={{
-                    fontFamily: fonts.regular,
-                    fontSize: 12,
-                    color: C.muted,
-                    marginTop: 2,
-                    lineHeight: 18,
-                  }}
-                >
-                  Our team will contact you with a final quote after reviewing
-                  your campaign. You only pay when it goes live.
-                </Text>
-              </View>
-            </View>
-            <View style={{ flexDirection: "row", gap: 12 }}>
-              <TouchableOpacity
-                style={af.backBtn}
-                onPress={() => setStep(2)}
-                activeOpacity={0.8}
-              >
-                <Text style={af.backBtnTxt}>← Back</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  af.nextBtn,
-                  { flex: 1, backgroundColor: C.green },
-                  submitting && { opacity: 0.7 },
-                ]}
-                onPress={handleSubmit}
-                disabled={submitting}
-                activeOpacity={0.85}
-              >
-                {submitting ? (
-                  <ActivityIndicator color={C.white} />
-                ) : (
-                  <Text style={af.nextBtnTxt}>🚀 Submit Campaign</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        )}
-      </ScrollView>
-    );
-  }
-
-  // ── Advertise Form Field ───────────────────────────────────────────────────
-  const AdvFormField = ({
-    label,
-    placeholder,
-    value,
-    onChange,
-    numeric,
-    icon,
-  }) => (
-    <View style={{ marginBottom: 16 }}>
-      <Text style={af.sectionLbl}>{label}</Text>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          backgroundColor: C.white,
-          borderRadius: 14,
-          borderWidth: 1.5,
-          borderColor: C.border,
-          paddingHorizontal: 14,
-          height: 50,
-        }}
-      >
-        {icon && <View style={{ marginRight: 8 }}>{icon}</View>}
-        <TextInput
-          style={{
-            flex: 1,
-            fontFamily: fonts.medium,
-            fontSize: 14,
-            color: C.dark,
-          }}
-          placeholder={placeholder}
-          placeholderTextColor="#CBD5E1"
-          value={value}
-          onChangeText={onChange}
-          keyboardType={numeric ? "numeric" : "default"}
-        />
-      </View>
-    </View>
-  );
-
+ 
   const af = StyleSheet.create({
     sectionLbl: {
       fontFamily: fonts.semibold,
@@ -3231,18 +2499,21 @@
     const [checkoutUrl, setCheckoutUrl] = useState(null);
     const [reference, setReference] = useState(null);
     const [error, setError] = useState(null);
-
+    const doneRef = useRef(false);
+  
     useEffect(() => {
       if (visible) {
+        doneRef.current = false;
         setStep("loading");
         setError(null);
         startCheckout();
       } else {
         setStep("idle");
         setCheckoutUrl(null);
+        setReference(null);
       }
     }, [visible]);
-
+  
     const startCheckout = async () => {
       try {
         const data = await apiClient("/payments/create-checkout", {
@@ -3253,7 +2524,6 @@
           setCheckoutUrl(data.url);
           setReference(data.reference);
           setStep("webview");
-          if (Platform.OS === "web") window.open(data.url, "_blank");
         } else {
           setError(data.message || "Could not start payment.");
           setStep("error");
@@ -3263,26 +2533,53 @@
         setStep("error");
       }
     };
-
-    const verifyNow = async () => {
-      setStep("verifying");
+  
+    // Ask the server whether this payment has been settled (and settle it if paid)
+    const checkNow = async (showErrors = false) => {
+      if (!reference || doneRef.current) return false;
       try {
-        const data = await apiClient("/payments/verify-payment", {
+        const res = await apiClient("/payments/check-activation", {
           method: "POST",
           body: { reference },
         });
-        if (data.success) {
+        if (res?.success && res.data?.isActivated) {
+          doneRef.current = true;
           onSuccess();
-        } else {
-          setError(data.message || "Payment not confirmed yet. If you completed it, wait a moment and try again.");
-          setStep("webview");
+          return true;
         }
+        if (showErrors) setError("Payment not confirmed yet. If you've paid, wait a moment and try again.");
       } catch {
-        setError("Network error verifying payment.");
-        setStep("webview");
+        if (showErrors) setError("Network error checking payment.");
       }
+      return false;
     };
-
+  
+    // Poll automatically every 4 seconds while the checkout is open
+    useEffect(() => {
+      if (!visible || step !== "webview" || !reference) return;
+      const id = setInterval(() => { checkNow(false); }, 4000);
+      return () => clearInterval(id);
+    }, [visible, step, reference]);
+  
+    // Re-check when the user comes back to the browser tab (web)
+    useEffect(() => {
+      if (Platform.OS !== "web" || !visible || !reference) return;
+      const onFocus = () => { checkNow(false); };
+      window.addEventListener("focus", onFocus);
+      document.addEventListener("visibilitychange", onFocus);
+      return () => {
+        window.removeEventListener("focus", onFocus);
+        document.removeEventListener("visibilitychange", onFocus);
+      };
+    }, [visible, reference]);
+  
+    const verifyNow = async () => {
+      setError(null);
+      setStep("verifying");
+      const ok = await checkNow(true);
+      if (!ok) setStep("webview");
+    };
+  
     return (
       <Modal visible={visible} animationType="slide" transparent>
         <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.6)", justifyContent: "flex-end" }}>
@@ -3293,41 +2590,54 @@
                 <Text style={{ fontSize: 18, color: "#64748B" }}>✕</Text>
               </TouchableOpacity>
             </View>
-
+  
             {step === "loading" && (
               <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
                 <ActivityIndicator size="large" color="#1A56DB" />
                 <Text style={{ marginTop: 12, color: "#64748B" }}>Preparing secure checkout…</Text>
               </View>
             )}
-
+  
             {step === "webview" && Platform.OS !== "web" && checkoutUrl && (
               <>
-                <WebView source={{ uri: checkoutUrl }} style={{ flex: 1 }} />
+                <WebView
+                  source={{ uri: checkoutUrl }}
+                  style={{ flex: 1 }}
+                  onNavigationStateChange={(nav) => {
+                    if (nav?.url && nav.url.includes("payment-success")) checkNow(false);
+                  }}
+                />
+                {!!error && <Text style={{ color: "#EF4444", textAlign: "center", padding: 8 }}>{error}</Text>}
                 <TouchableOpacity onPress={verifyNow} style={{ margin: 16, backgroundColor: "#1A56DB", borderRadius: 14, height: 50, alignItems: "center", justifyContent: "center" }}>
                   <Text style={{ color: "#FFF", fontFamily: fonts.bold }}>I've completed payment</Text>
                 </TouchableOpacity>
               </>
             )}
-
+  
             {step === "webview" && Platform.OS === "web" && (
               <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
-                <Text style={{ textAlign: "center", color: "#64748B", marginBottom: 16 }}>
-                  Complete your payment in the tab that opened. Once done, tap below.
+                <TouchableOpacity
+                  onPress={() => window.open(checkoutUrl, "_blank")}
+                  style={{ backgroundColor: "#0F172A", borderRadius: 14, paddingHorizontal: 28, paddingVertical: 14, marginBottom: 14 }}>
+                  <Text style={{ color: "#FFF", fontFamily: fonts.bold }}>Open payment page</Text>
+                </TouchableOpacity>
+                <Text style={{ textAlign: "center", color: "#64748B", marginBottom: 16, lineHeight: 20 }}>
+                  Pay in the tab that opens, then come back here. We'll detect your payment automatically.
                 </Text>
+                {!!error && <Text style={{ color: "#EF4444", textAlign: "center", marginBottom: 12 }}>{error}</Text>}
                 <TouchableOpacity onPress={verifyNow} style={{ backgroundColor: "#1A56DB", borderRadius: 14, paddingHorizontal: 28, paddingVertical: 14 }}>
                   <Text style={{ color: "#FFF", fontFamily: fonts.bold }}>I've completed payment</Text>
                 </TouchableOpacity>
               </View>
             )}
-
+  
             {step === "verifying" && (
               <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
                 <ActivityIndicator size="large" color="#1A56DB" />
                 <Text style={{ marginTop: 12, color: "#64748B" }}>Verifying payment…</Text>
               </View>
             )}
-
+  
             {step === "error" && (
               <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24 }}>
                 <Text style={{ color: "#EF4444", textAlign: "center", marginBottom: 16 }}>{error}</Text>
@@ -3335,10 +2645,6 @@
                   <Text style={{ color: "#FFF", fontFamily: fonts.bold }}>Try Again</Text>
                 </TouchableOpacity>
               </View>
-            )}
-
-            {error && step === "webview" && (
-              <Text style={{ color: "#EF4444", textAlign: "center", padding: 8 }}>{error}</Text>
             )}
           </View>
         </View>
@@ -4273,7 +3579,7 @@
                       </Text>{" "}
                       with no refund of your activation fee.
                     </Text>
-                    a
+                    
                   </View>
 
                   {/* ── Step 2: Upload proof ── */}
@@ -4517,6 +3823,194 @@
     );
   }
 
+// ── Christmas season helper ────────────────────────────────────────────────
+const isChristmasSeason = () => {
+  const d = new Date();
+  return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 5);
+};
+
+const XMAS_COLORS = ["#E11D48", "#16A34A", "#F59E0B"];
+const LIGHT_COLORS = ["#EF4444", "#22C55E", "#F59E0B", "#3B82F6", "#EC4899"];
+
+const FestiveName = ({ name, size = 22, showLights = true, color = "#0F172A", style }) => {
+  const twinkle = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!isChristmasSeason()) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(twinkle, { toValue: 0.25, duration: 800, useNativeDriver: true }),
+        Animated.timing(twinkle, { toValue: 1, duration: 800, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, []);
+
+  const clean = (name || "").trim();
+
+  if (!isChristmasSeason()) {
+    return (
+      <Text style={[{ fontFamily: fonts.extrabold, fontSize: size, color }, style]} numberOfLines={1}>
+        {clean}
+      </Text>
+    );
+  }
+
+  const inverse = twinkle.interpolate({ inputRange: [0.25, 1], outputRange: [1, 0.25] });
+
+  return (
+    <View style={style}>
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <Text style={{ fontSize: size * 0.9, marginRight: 4 }}>🎅</Text>
+        <Text
+          numberOfLines={1}
+          style={{
+            flexShrink: 1,
+            fontFamily: fonts.extrabold,
+            fontSize: size,
+            letterSpacing: -0.3,
+            textShadowColor: "rgba(245,158,11,0.35)",
+            textShadowOffset: { width: 0, height: 1 },
+            textShadowRadius: 4,
+          }}
+        >
+          {clean.split("").map((ch, i) => (
+            <Text key={i} style={{ color: XMAS_COLORS[i % XMAS_COLORS.length] }}>
+              {ch}
+            </Text>
+          ))}
+        </Text>
+        <Text style={{ fontSize: size * 0.75, marginLeft: 4 }}>❄️</Text>
+      </View>
+
+      {showLights && (
+        <View style={{ flexDirection: "row", gap: 6, marginTop: 4, paddingLeft: 2 }}>
+          {Array.from({ length: 9 }).map((_, i) => (
+            <Animated.View
+              key={i}
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: 3,
+                backgroundColor: LIGHT_COLORS[i % LIGHT_COLORS.length],
+                opacity: i % 2 === 0 ? twinkle : inverse,
+              }}
+            />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+};
+
+  const WithdrawalTicker = ({ C }) => {
+    const [items, setItems] = useState([]);
+    const [index, setIndex] = useState(0);
+    const [w, setW] = useState(0);
+    const scrollRef = useRef(null);
+    const indexRef = useRef(0);
+    const pausedUntil = useRef(0);
+  
+    useEffect(() => {
+      apiClient("/payments/recent-withdrawals")
+        .then((res) => { if (res?.success) setItems((res.data.items || []).slice(0, 10)); })
+        .catch(() => {});
+    }, []);
+  
+    // auto slide
+    useEffect(() => {
+      if (items.length < 2 || !w) return;
+      const id = setInterval(() => {
+        if (Date.now() < pausedUntil.current) return;
+        const next = (indexRef.current + 1) % items.length;
+        indexRef.current = next;
+        setIndex(next);
+        scrollRef.current?.scrollTo({ x: next * w, animated: true });
+      }, 3500);
+      return () => clearInterval(id);
+    }, [items.length, w]);
+  
+    if (items.length < 1) return null;
+  
+    const timeAgo = (at) => {
+      const mins = Math.max(1, Math.round((Date.now() - at) / 60000));
+      return mins < 60 ? `${mins}m ago` : mins < 1440 ? `${Math.round(mins / 60)}h ago` : `${Math.round(mins / 1440)}d ago`;
+    };
+  
+    const onScroll = (e) => {
+      if (!w) return;
+      const i = Math.round(e.nativeEvent.contentOffset.x / w);
+      if (i !== indexRef.current && i >= 0 && i < items.length) {
+        indexRef.current = i;
+        setIndex(i);
+      }
+    };
+  
+    return (
+      <View style={{ marginHorizontal: 16, marginBottom: 18 }}>
+        <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: C.muted, marginBottom: 8 }}>
+          💸 Recent withdrawals
+        </Text>
+  
+        <View
+          style={{ borderRadius: 16, overflow: "hidden" }}
+          onLayout={(e) => setW(e.nativeEvent.layout.width)}
+        >
+          {w > 0 && (
+            <ScrollView
+              ref={scrollRef}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              scrollEventThrottle={16}
+              onScroll={onScroll}
+              onScrollBeginDrag={() => { pausedUntil.current = Date.now() + 6000; }}
+            >
+              {items.map((it, n) => (
+                <View key={n} style={{ width: w }}>
+                  <View style={{
+                    backgroundColor: C.card, borderRadius: 16, padding: 14,
+                    flexDirection: "row", alignItems: "center", gap: 12,
+                    borderWidth: 1, borderColor: C.border,
+                  }}>
+                    <View style={{
+                      width: 40, height: 40, borderRadius: 20,
+                      backgroundColor: C.green + "20", alignItems: "center", justifyContent: "center",
+                    }}>
+                      <Text style={{ fontFamily: fonts.black, fontSize: 13, color: C.green }}>
+                        {it.name.slice(0, 2).toUpperCase()}
+                      </Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={{ fontFamily: fonts.bold, fontSize: 14, color: C.dark }}>{it.name}</Text>
+                      <Text style={{ fontFamily: fonts.regular, fontSize: 12, color: C.muted, marginTop: 2 }}>
+                        {it.bank} · {timeAgo(it.at)}
+                      </Text>
+                    </View>
+                    <Text style={{ fontFamily: fonts.extrabold, fontSize: 16, color: C.green }}>
+                      ${it.amount.toFixed(2)}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </ScrollView>
+          )}
+        </View>
+  
+        {items.length > 1 && (
+          <View style={{ flexDirection: "row", justifyContent: "center", gap: 5, marginTop: 8 }}>
+            {items.map((_, n) => (
+              <View key={n} style={{
+                width: n === index ? 16 : 6, height: 6, borderRadius: 3,
+                backgroundColor: n === index ? C.green : C.border,
+              }} />
+            ))}
+          </View>
+        )}
+      </View>
+    );
+  };
   // ══════════════════════════════════════════════════════════════════════════
   // SCREENS
   // ══════════════════════════════════════════════════════════════════════════
@@ -4648,13 +4142,7 @@
       fetchData();
     }, []);
 
-    // ── Re-fetch when user changes (e.g. after task completion) ───────────────
-    useEffect(() => {
-      if (user?.uid) {
-        const localIds = loadCompletedIds();
-        setCompletedIds(localIds);
-      }
-    }, [user?.uid]);
+
 
     const getGreeting = () => {
       const now = new Date();
@@ -4752,9 +4240,11 @@
         <View style={[s.header, { backgroundColor: C.bg }]}>
           <View style={{ flex: 1 }}>
             <Text style={[s.greet, { color: C.muted }]}>{getGreeting()}</Text>
-            <Text style={[s.name, { color: C.dark }]}>
-              {user?.firstName} {user?.lastName}
-            </Text>
+            <FestiveName
+  name={`${user?.firstName || ""} ${user?.lastName || ""}`}
+  size={22}
+  color={C.dark}
+/>
             <Text
               style={{
                 fontFamily: fonts.regular,
@@ -4996,6 +4486,8 @@
           ))}
         </View>
 
+        <WithdrawalTicker C={C} />
+
         {/* Activation upsell */}
         {!(user?.isActivated || user?.isAdmin) && (
           <TouchableOpacity
@@ -5095,8 +4587,8 @@
         { key: "task",         label: "Task",         icon: "📋", bg: "#DCE9FF", locked: false },
         { key: "withdraw",     label: "Withdraw",     icon: "💵", bg: "#DCE9FF", locked: false },
         { key: "myads",        label: "My Ads",        icon: "📢", bg: "#DCE9FF", locked: false },
-        // { key: "campaign",     label: "Campaign",      icon: "📣", bg: "#DCE9FF", locked: false },
-        { key: "boost",    label: "Boost",     icon: "🚀", bg: "#DCE9FF", locked: false },
+        { key: "campaign",     label: "Business Ads",  icon: "🏪", bg: "#DCE9FF", locked: false },
+        // { key: "boost",    label: "Boost",     icon: "🚀", bg: "#DCE9FF", locked: false },
         { key: "share",        label: "Share & Earn",  icon: "🔗", bg: "#DCFCE7", locked: false },
         { key: "airtime",      label: "Airtime",       icon: "📱", bg: "#DCE9FF", locked: false },
         { key: "data",         label: "Data",          icon: "📶", bg: "#DCE9FF", locked: false },
@@ -5190,17 +4682,17 @@
   </Modal>
 
         {/* Campaign modal (reuses AdvertiseSection, shown over Home) */}
-        <Modal visible={showCampaign} animationType="slide" transparent>
+        <Modal visible={showCampaign} animationType="slide" transparent onRequestClose={() => setShowCampaign(false)}>
     <View style={{ flex: 1, backgroundColor: C.card }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 20, paddingTop: Platform.OS === "ios" ? 56 : 40, paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: C.border }}>
-        <Text style={{ fontFamily: fonts.black, fontSize: 18, color: C.dark }}>Campaign</Text>
+        <Text style={{ fontFamily: fonts.black, fontSize: 18, color: C.dark }}>Business Ads</Text>
         <TouchableOpacity onPress={() => setShowCampaign(false)} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.light, alignItems: "center", justifyContent: "center" }}>
           <Text style={{ fontSize: 18, color: C.muted }}>✕</Text>
         </TouchableOpacity>
       </View>
       <View style={{ flex: 1 }}>
-        <AdvertiseSection user={user} C={C} />
-      </View>
+      <BusinessAdsScreen user={user} C={C} onPaid={onRefresh} />
+</View>
     </View>
   </Modal>
 
@@ -9443,7 +8935,7 @@
   const TABS_CONFIG = [
     { key: "home", label: "Home", Ic: Ico.Home },
     { key: "promo", label: "Task Bar", Ic: Ico.Promo },
-    { key: "boost", label: "Boost", Ic: Ico.Rocket },
+    // { key: "boost", label: "Boost", Ic: Ico.Rocket },
     { key: "wallet", label: "Wallet", Ic: Ico.Wallet },
     { key: "referral", label: "Referral", Ic: Ico.Refer },
     { key: "profile", label: "Profile", Ic: Ico.User },
@@ -9674,7 +9166,7 @@
       await fetchUser(); // refresh user so isActivated = true, balance updated
       Alert.alert(
         "🎉 Account Activated!",
-        "Welcome to PromoEarn! Your $0.33 welcome bonus has been added to your balance."
+        "Welcome to PromoEarn! Your account is now active."
       );
     };
 

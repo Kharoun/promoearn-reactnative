@@ -3,7 +3,7 @@
     "name": "PromoEarn",
     "slug": "promoearn",
     "jsEngine": "hermes",
-    "version": "1.4.5",
+    "version": "1.5.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "promoearn",
@@ -20,7 +20,7 @@
     "android": {
       "googleServicesFile": "./google-services.json",
       "package": "com.promoearn.app",
-      "versionCode": 20,
+      "versionCode": 24,
       "jsEngine": "hermes",
       "permissions": [
         "CAMERA",

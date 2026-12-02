@@ -744,7 +744,7 @@ const [payRef,      setPayRef]      = useState(null);
       <Text style={{ fontFamily:fonts.bold, fontSize:15, color:C.dark }}>Total</Text>
       <Text style={{ fontFamily:fonts.bold, fontSize:20, color:C.blue }}>${(quote.total + HIDDEN_FEE).toFixed(2)}</Text>
     </View>
-    <Text style={{ fontSize:11, color:C.muted, marginTop:6 }}>Refundable if rejected · Paystack secured</Text>
+    <Text style={{ fontSize:11, color:C.muted, marginTop:6 }}>Secure payment by Flutterwave</Text>
     <View style={{ backgroundColor:"#DBEAFE", borderRadius:10, padding:10, marginTop:10 }}>
       <Text style={{ fontSize:12, color:"#1E40AF" }}>🎁 You will receive your bonus after admin approves your campaign</Text>
     </View>
@@ -832,7 +832,7 @@ const [payRef,      setPayRef]      = useState(null);
           </View>
         )}
       </View>
-    </View>a
+    </View>
   </Modal>
 )}
     </>
@@ -880,9 +880,9 @@ function MyCampaignsSection({ user, C }) {
   if (campaigns.length === 0) return (
     <View style={{ flex:1, alignItems:"center", justifyContent:"center", padding:32 }}>
       <Text style={{ fontSize:52, marginBottom:16 }}>📋</Text>
-      <Text style={{ fontFamily:fonts.black, fontSize:20, color:C.dark, textAlign:"center", marginBottom:8 }}>No Campaigns Yet</Text>
+      <Text style={{ fontFamily:fonts.black, fontSize:20, color:C.dark, textAlign:"center", marginBottom:8 }}>No Ads Yet</Text>
       <Text style={{ fontSize:13, color:C.muted, textAlign:"center", lineHeight:20 }}>
-        Switch to the Advertise tab to submit your first campaign.
+      Tap Business Ads on the Home screen to submit your first ad.
       </Text>
     </View>
   );

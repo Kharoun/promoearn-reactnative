@@ -26,6 +26,10 @@ import * as ExpoSplashScreen from "expo-splash-screen";
 
 type Screen = "splash" | "signup" | "login" | "verify" | "app" | "forgot";
 
+const COMMUNITY_KEY = "pe_community_popup_count";
+const COMMUNITY_MAX = 2;
+const VTU_KEY = "pe_vtu_announcement_seen";
+
 export default function RootLayout() {
   const [screen, setScreen] = useState<Screen>("app");
   const [authChecked, setAuthChecked] = useState(false);
@@ -45,10 +49,16 @@ export default function RootLayout() {
   });
 
   // Chain: after the community popup closes, check if the VTU announcement is due
+  const maybeShowVtu = async () => {
+    const seen = await AsyncStorage.getItem(VTU_KEY);
+    if (seen) return;
+    await AsyncStorage.setItem(VTU_KEY, "1"); // mark as seen the moment it shows
+    setShowVtuAnnouncement(true);
+  };
+  
   const handleCommunityClose = async () => {
     setShowCommunity(false);
-    const due = await shouldShowVtuAnnouncement();
-    if (due) setShowVtuAnnouncement(true);
+    await maybeShowVtu();
   };
 
   useEffect(() => {
@@ -80,12 +90,20 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    if (screen === "app") {
-      setShowCommunity(true);
-    } else {
+    if (!authChecked || screen !== "app") {
       setShowCommunity(false);
+      return;
     }
-  }, [screen]);
+    (async () => {
+      const count = parseInt((await AsyncStorage.getItem(COMMUNITY_KEY)) || "0", 10) || 0;
+      if (count < COMMUNITY_MAX) {
+        await AsyncStorage.setItem(COMMUNITY_KEY, String(count + 1));
+        setShowCommunity(true);
+      } else {
+        await maybeShowVtu(); // community is used up, so the airtime popup can still appear once
+      }
+    })();
+  }, [screen, authChecked]);
 
   useEffect(() => {
     const { AppState } = require("react-native");
@@ -97,7 +115,7 @@ export default function RootLayout() {
           setScreen("login");
           return;
         }
-        setShowCommunity(true);
+        // setShowCommunity(true);
       }
     });
     return () => sub.remove();
